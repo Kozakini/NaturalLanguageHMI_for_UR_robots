@@ -4,6 +4,8 @@ import subprocess
 import rtde_control
 import rtde_receive
 from google.genai import types
+from functions.robot import get_control, get_receive
+
 
 schema_move_tcp = types.FunctionDeclaration(
     name="move_tcp",
@@ -23,12 +25,12 @@ schema_move_tcp = types.FunctionDeclaration(
         },
     ),
 )
-
-ctrl = rtde_control.RTDEControlInterface("127.0.0.1")
-recv = rtde_receive.RTDEReceiveInterface("127.0.0.1")
+ctrl = get_control()
+recv = get_receive()
+pose = recv.getActualTCPPose()
 STEP = 0.1  # 5 cm
-
-
+rtde_c = get_control()
+rtde_r = get_receive()
 def move_tcp(direction, step):
     if step < 0.4:
         STEP = step
@@ -50,7 +52,6 @@ def move_tcp(direction, step):
             move_left()
         case _:
             pass
-
 
 def move_up():
     pose = recv.getActualTCPPose()
