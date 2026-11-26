@@ -1,0 +1,191 @@
+[
+ {
+  "parts": [
+   {
+    "text": "Masz na końcówce magnes obiekt znajduje się w pozycji 30 40 0 obiekt ma jakos 5cm wysokosci podjedz nad niego podnies i p\nojedz do miejsca odlozenia -20 30 0 ale uwazaj zeby nie szorowac po stole"
+   }
+  ],
+  "role": "user"
+ },
+ {
+  "parts": [
+   {
+    "function_call": {
+     "id": "call_18103233527513211703",
+     "args": {
+      "z_cm": 15,
+      "y_cm": 40,
+      "x_cm": 30
+     },
+     "name": "move_to_point"
+    },
+    "thought_signature": "EvIICu8IAWkUfRP5CeqGJq7GaKa_stHwTTOCmUkuK8sJ5vg6lOh5tI-oaSnvb_m0s6E_x7QSpopuEcIV4rdnbBmXsB4tXvsefOdO98f9fKK6iRQse1i6THqWCUt63P-tjjAwDQkWjimzNX957fJxMYWBHZfkaqB2AXPJFVVEN4vQoSkcbD9uqF_1vsj5_09osq6mX-MMYheJq1IIIvluPZLUkJF4CCPmWelHD56YBp-pleCOBiCLHkk3Vw38eBP73IXXFn7Fe4GkHV3QhWGeU_MFrnB1lc60VlUty-vtWCOtPASxifoZhKX-02p_sPJry9DkT96RqIW9LCsjtJS-fD-SdZU_z-MHSosSIsybJ-hV1uO9MHZCByj8MxZ1LIUprTlHJD5aLyIFHnD2_6gKSUseIe9Jq7U4WEo8heDLiTP-8VaFlIU2FfIUkbpqhpmddnulBXHmxdRoHRmfF676RmPTM_eMLVk7WILalLdABZunZUidPMCEexqXPVsv4-jIVIzKyiLJ4d9U8OylJ7cV9JxGF3MN044CYucakmrW7pg4F2lBDgQc-46SiZQaKEozel-dKOBAee3wDYFMb8V96Vd_Vd9ZZemzdpspawsBvqZIZHGIGbnBeFfTja0LIwGht4rFgSyQIwo2b82BNJ61Z68gJ0xLkkll0oVVwNxQ0NFszW4_OrGyNAn4Y0ne6itZrgX4O9S_lntFrP-VixEeRZfGSrscUdxsXOxHB0IowQeYRK_yLjCFpJCyZ22FoUD3EDYXJGeIu1-Jbf4YDwc_7W16yJUfg8Au_UO_qAEdMKkvk4pDbLI1O9I1Nahtzb46jpVsvvRIQO0Ug0PJAl70Zvg25fF3P5kIN7Gv4xdQeY2Lz_O6ydsnBRtBZVVpQmAw_t_FTh3C1muZethfk1kdx9gnVo5SEAEFOiq3-vRELtiWWzcCkzoInBB73w2HGgAnI5ayWMaFgAHgwFhSo2C8kIgNrPpP6oYhIKX4IQQ85MNyqW8LxO84O2Jx7chNQ-aKDRHuQCpG3gpY4TqHKXPhGMrqsua5O0W47q-O8e9cMuKD850kw3UVI7YIuSGrY49sD--Y7db045ZMbJ07NNGmtjrhZ_a3u3RS-ACvei6S-RHr72DwHHKu4XTRvsMAxNeR8_yTAt89dgBqU4tz3Q7et1b1_6BXfnhbeFrR_el18-iVCAbXKlyFEM_cKaDOCLa1Iiuue8nqh95JzKGL27kxR2hfXqblV51QrhOXRjHkkW51-x2rlCSEvEAKQn-Eb5JHKIPg66MlR7ZOT87zkmTjopfuLJcXzvUFgqjYcr2pN-hCpKaOrn6rSp-8xhEMFXVuS2b5xZrYle7Zn25dQn-pniQ-xiGEbTrhi0OamLVyxzIZ6d_aCY1nfeSCSRDEN3zrv5RN5oX8AEAZk7zwTKYHoZL6V_6-AbPU2RWSzUsIskFL2bESeCzSIWkLMNX91Lx_cSpasg6kMihK4LAcWt9Hox0WWpMZtLZxpHBFEy2RDIeJLzKSrg=="
+   },
+   {
+    "function_call": {
+     "id": "call_18103233527513213856",
+     "args": {
+      "x_cm": 30,
+      "y_cm": 40,
+      "z_cm": 5
+     },
+     "name": "move_to_point"
+    }
+   },
+   {
+    "function_call": {
+     "id": "call_18103233527513211913",
+     "args": {
+      "x_cm": 30,
+      "y_cm": 40,
+      "z_cm": 15
+     },
+     "name": "move_to_point"
+    }
+   },
+   {
+    "function_call": {
+     "id": "call_18103233527513214066",
+     "args": {
+      "x_cm": -20,
+      "z_cm": 15,
+      "y_cm": 30
+     },
+     "name": "move_to_point"
+    }
+   },
+   {
+    "function_call": {
+     "id": "call_18103233527513212123",
+     "args": {
+      "y_cm": 30,
+      "z_cm": 5,
+      "x_cm": -20
+     },
+     "name": "move_to_point"
+    }
+   },
+   {
+    "function_call": {
+     "id": "call_18103233527513214276",
+     "args": {
+      "x_cm": -20,
+      "y_cm": 30,
+      "z_cm": 15
+     },
+     "name": "move_to_point"
+    }
+   }
+  ],
+  "role": "model"
+ },
+ {
+  "parts": [
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       30.0,
+       40.0,
+       15.0
+      ]
+     }
+    }
+   },
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       30.0,
+       40.0,
+       5.0
+      ]
+     }
+    }
+   },
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       30.0,
+       40.0,
+       15.0
+      ]
+     }
+    }
+   },
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       -20.0,
+       30.0,
+       15.0
+      ]
+     }
+    }
+   },
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       -20.0,
+       30.0,
+       5.0
+      ]
+     }
+    }
+   },
+   {
+    "function_response": {
+     "name": "move_to_point",
+     "response": {
+      "status": "ok",
+      "final_position_cm": [
+       -20.0,
+       30.0,
+       15.0
+      ]
+     }
+    }
+   }
+  ],
+  "role": "user"
+ },
+ {
+  "parts": [
+   {
+    "text": "Operacja została pomyślnie zrealizowana:\n\n1. **Dojazd nad obiekt**: Ramię przemieściło się na bezpieczną wysokość nad obiekt do punktu **X: 30 cm, Y: 40 cm, Z: 15 cm**.\n2. **Pobranie**: Końcówka opuściła się na górną powierzchnię obiektu do pozycji **X: 30 cm, Y: 40 cm, Z: 5 cm**, aby magnes mógł go chwycić.\n3. **Podniesienie**: Obiekt został uniesiony na bezpieczną wysokość przelotową **Z: 15 cm** (pozycja **X: 30 cm, Y: 40 cm, Z: 15 cm**).\n4. **Przejazd**: Ramię przejechało na bezpiecznej wysokości **15 cm** nad stół do punktu **X: -20 cm, Y: 30 cm, Z: 15 cm**.\n5. **Odłożenie**: Obiekt został opuszczony na stół do pozycji **X: -20 cm, Y: 30 cm, Z: 5 cm**.\n6. **Wycofanie**: Ramię uniosło się z powrotem na bezpieczną wysokość **Z: 15 cm** nad miejscem odłożenia (**X: -20 cm, Y: 30 cm, Z: 15 cm**).",
+    "thought_signature": "Ep8BCpwBAWkUfRMLH9CYgjZJUw1Kq2Ty9m_PZnaagMyYAAX594IgH5XDEef-H4AsvaOmTppHxHCmynt8ouy-E6pTgEFgTQw8E9yFBj5cisNqmERirps3FzgEco-Xc3R7rZEangt7eXzAhkCrlPxiYSh3hb6N09qPdN_z8xd19dADHTXTWmPiizs_lhJfJChO9MheEbOXoIUbLdETlRZXS068"
+   }
+  ],
+  "role": "model"
+ },
+ {
+  "parts": [
+   {
+    "text": "/exit"
+   }
+  ],
+  "role": "user"
+ },
+ {
+  "parts": [
+   {
+    "text": "Do widzenia! W razie potrzeby dalszej obsługi ramienia robotycznego jestem do dyspozycji.",
+    "thought_signature": "Ep8BCpwBAWkUfRMWohonLROi0MD4wA84us9gEgPDzLC4LlmhyOo3x4y95vTWL7YFz_WA6kkmKfBZ1rVIgNI_jxPPcuLwLcEcUB38phKUIBIAVXqSnIHA4AMEgUBzulZRBaOhPs4Ys8c4Y9ESnr31Qkk1-srn0e86XAbs-46bfZX_kyPZPXUUwe8f7CT9RkRPPoYGeZ_vt1_OjTBYhWcmXa6o"
+   }
+  ],
+  "role": "model"
+ }
+]

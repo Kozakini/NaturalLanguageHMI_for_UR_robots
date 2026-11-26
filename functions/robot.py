@@ -20,6 +20,8 @@ def get_receive() -> RTDEReceive:
         _receive = RTDEReceive(ROBOT_IP)
     return _receive
 
+def get_actual_tcp_pose() -> list[float]:
+    return get_receive().getActualTCPPose()
 
 def disconnect() -> None:
     global _control, _receive

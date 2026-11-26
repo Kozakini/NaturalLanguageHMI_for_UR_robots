@@ -7,13 +7,13 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-
+from executor import LiveExecutor, RecordingExecutor, FUNCTIONS
 from constants import system_prompt
 from functions.move_tcp import move_tcp, schema_move_tcp
-from functions.move_to_point import move_to_point, schema_move_to_point
+from functions.move_to_point import  move_to_point, schema_move_to_point
 from functions.robot import disconnect
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.8-flash"
 MAX_STEPS = 10
 MAX_MESSAGES = 40  # limit długości zapisanej historii
 HISTORY_FILE = Path(__file__).parent / ".history.json"
@@ -83,49 +83,45 @@ def call_model(client, messages, config, retries=3):
     return None
 
 
-def run_function(fc):
-    func = FUNCTIONS.get(fc.name)
-    if func is None:
+def run_function(executor, fc):
+    if fc.name not in FUNCTIONS:
         return {"status": "error", "message": f"unknown function {fc.name}"}
     try:
-        result = func(**fc.args)
+        result = executor.call(fc.name, dict(fc.args or {}))
     except Exception as e:
         return {"status": "error", "message": str(e)}
     return result if isinstance(result, dict) else {"result": result}
 
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("prompt", nargs="?", help="polecenie dla robota")
-    parser.add_argument("--verbose", action="store_true")
-    parser.add_argument("--reset", action="store_true", help="wyczyść historię rozmowy")
-    args = parser.parse_args()
-
-    if args.reset:
-        clear_history()
-        print("Historia rozmowy wyczyszczona.")
-        if not args.prompt:
-            return
-    elif not args.prompt:
-        parser.error("podaj polecenie albo użyj --reset")
-
+def build_client():
     load_dotenv()
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-
     config = types.GenerateContentConfig(
         tools=[types.Tool(function_declarations=[schema_move_tcp, schema_move_to_point])],
         system_instruction=system_prompt,
-        thinking_config=types.ThinkingConfig(thinking_budget=0),
+        thinking_config=types.ThinkingConfig(thinking_level="low"),
     )
+    return client, config
 
-    messages = [] if args.reset else load_history()
-    if messages:
-        print(f"(wczytano historię: {len(messages)} wiadomości)")
-    messages.append(types.Content(role="user", parts=[types.Part(text=args.prompt)]))
+def run_prompt(client, config, executor, messages, prompt):
+    messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))
+    for p in content.parts:
+        if p.function_call:
+            print("signature:", bool(p.thought_signature))
+    safe_len = len(messages) - 1
 
-    safe_len = len(messages) - 1  # historia bez bieżącego polecenia
-    prompt_tokens = 0
-    response_tokens = 0
+    try:
+        for step in range(MAX_STEPS):
+            ...  # Twoja dotychczasowa pętla bez zmian
+        else:
+            print(f"Przekroczono limit {MAX_STEPS} kroków.")
+    finally:
+        messages = messages[:safe_len]   # odrzuca niespójny ogon
+        save_history(messages)
+
+    return messages
+
+def run_prompt(client, config, executor, messages, prompt):
+    messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))
 
     try:
         for step in range(MAX_STEPS):
@@ -137,12 +133,12 @@ def main():
                 print("Model nie zwrócił odpowiedzi, kończę.")
                 break
 
-            usage = response.usage_metadata
-            prompt_tokens += usage.prompt_token_count or 0
-            response_tokens += usage.candidates_token_count or 0
-
             content = response.candidates[0].content
             messages.append(content)
+
+            for i, p in enumerate(content.parts):         # 3. dopiero teraz diagnostyka
+                if p.function_call:
+                    print(i, p.function_call.name, "sig:", bool(p.thought_signature))
 
             function_responses = []
             failed = False
@@ -151,13 +147,13 @@ def main():
                     print("THOUGHT:", part.text)
                 elif part.function_call:
                     fc = part.function_call
-                    print("CALL:", fc.name, dict(fc.args))
+                    print("CALL:", fc.name, dict(fc.args or {}))
                     if failed:
                         result = {"status": "error",
                                   "message": "skipped: an earlier call failed"}
                     else:
                         t = time.time()
-                        result = run_function(fc)
+                        result = run_function(executor, fc)
                         print(f"{fc.name}: {time.time() - t:.2f}s")
                         failed = result.get("status") == "error"
                     print("RESULT:", result)
@@ -168,25 +164,63 @@ def main():
                     print("ANSWER:", part.text)
 
             if not function_responses:
-                safe_len = len(messages)  # kompletna tura, można zapisać
+                safe_len = len(messages)
                 break
 
             messages.append(types.Content(role="user", parts=function_responses))
-            safe_len = len(messages)      # wywołanie + wyniki są w parze
+            safe_len = len(messages)
         else:
             print(f"Przekroczono limit {MAX_STEPS} kroków.")
     finally:
-        # zapisujemy tylko spójną część historii (bez wiszącego function_call)
+        del messages[safe_len:]      # odcina niespójny ogon, także u wywołującego
+        save_history(messages)
+
+    return messages
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("prompt", nargs="?", help="polecenie dla robota")
+    parser.add_argument("--reset", action="store_true", help="wyczyść historię rozmowy")
+    parser.add_argument("--record", metavar="PLIK", help="zapisuj sekwencję do pliku JSON")
+    parser.add_argument("--new", action="store_true", help="z --record: zacznij program od zera")
+    parser.add_argument("--run", metavar="PLIK", help="odtwórz zapisany program (bez LLM)")
+    args = parser.parse_args()
+
+    if args.reset:
+        clear_history()
+        print("Historia rozmowy wyczyszczona.")
+
+    if args.run:
+        steps = json.loads(Path(args.run).read_text())["steps"]
+        executor = LiveExecutor()
         try:
-            save_history(messages[:safe_len])
+            for i, s in enumerate(steps, 1):
+                print(f"[{i}/{len(steps)}] {s['fn']} {s['args']}")
+                executor.call(s["fn"], s["args"])
+        finally:
+            disconnect()
+        return
+
+    if not args.prompt:
+        if not args.reset:
+            parser.error("podaj polecenie, --run albo --reset")
+        return
+
+    client, config = build_client()
+    executor = RecordingExecutor(args.record, new=args.new) if args.record else LiveExecutor()
+    messages = load_history()
+    try:
+        run_prompt(client, config, executor, messages, args.prompt)
+    finally:
+        try:
+            if isinstance(executor, RecordingExecutor):
+                executor.save()
         finally:
             disconnect()
 
-    if args.verbose:
-        print("User prompt:", args.prompt)
-        print(f"Prompt tokens: {prompt_tokens}")
-        print(f"Response tokens: {response_tokens}")
-
 
 if __name__ == "__main__":
-    main()
+    try:
+        menu()
+    finally:
+        agent.disconnect()
