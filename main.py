@@ -12,6 +12,9 @@ from constants import system_prompt
 from functions.move_tcp import move_tcp, schema_move_tcp
 from functions.move_to_point import  move_to_point, schema_move_to_point
 from functions.robot import disconnect
+from functions.move_base import move_base, schema_move_base
+from functions.move_joints import schema_move_joints, move_joints
+from functions.level_tool import schema_level_tool, level_tool
 
 MODEL = "gemini-3.8-flash"
 MAX_STEPS = 10
@@ -21,6 +24,9 @@ HISTORY_FILE = Path(__file__).parent / ".history.json"
 FUNCTIONS = {
     "move_tcp": move_tcp,
     "move_to_point": move_to_point,
+    "move_base": move_base,
+    "move_joints": move_joints,
+    "level_tool": level_tool
 }
 
 
@@ -96,29 +102,11 @@ def build_client():
     load_dotenv()
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
     config = types.GenerateContentConfig(
-        tools=[types.Tool(function_declarations=[schema_move_tcp, schema_move_to_point])],
+        tools=[types.Tool(function_declarations=[level_tool, schema_move_tcp, schema_move_to_point, schema_move_base, schema_move_joints])],
         system_instruction=system_prompt,
         thinking_config=types.ThinkingConfig(thinking_level="low"),
     )
     return client, config
-
-def run_prompt(client, config, executor, messages, prompt):
-    messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))
-    for p in content.parts:
-        if p.function_call:
-            print("signature:", bool(p.thought_signature))
-    safe_len = len(messages) - 1
-
-    try:
-        for step in range(MAX_STEPS):
-            ...  # Twoja dotychczasowa pętla bez zmian
-        else:
-            print(f"Przekroczono limit {MAX_STEPS} kroków.")
-    finally:
-        messages = messages[:safe_len]   # odrzuca niespójny ogon
-        save_history(messages)
-
-    return messages
 
 def run_prompt(client, config, executor, messages, prompt):
     messages.append(types.Content(role="user", parts=[types.Part(text=prompt)]))

@@ -8,7 +8,6 @@ from executor import LiveExecutor, RecordingExecutor
 PROGRAMS_DIR = Path(__file__).parent / "programs"
 PROGRAMS_DIR.mkdir(exist_ok=True)
 
-
 def list_programs():
     return sorted(p.name for p in PROGRAMS_DIR.glob("*.json"))
 
@@ -22,7 +21,9 @@ def chat_session(executor, fresh=False):
 
     recording = isinstance(executor, RecordingExecutor)
     print("Komendy: /exit" + ("  /undo  /show" if recording else ""))
-
+    if recording:
+        executor.save()
+    pending_note=""
     try:
         while True:
             text = questionary.text("Polecenie:").ask()
@@ -32,29 +33,29 @@ def chat_session(executor, fresh=False):
             if not text:
                 continue
             if recording and text == "/undo":
-                removed = executor.undo_last_group()
-                if not removed:
+                if not executor.steps:
                     print("Nic do cofnięcia.")
                     continue
-                if marks:
-                    del messages[marks.pop():]
-                    agent.save_history(messages)
-                print(f"Usunięto {len(removed)} kroków z polecenia: "
-                        f"„{removed[0].get('prompt', '?')}” (robot się nie cofnął)")
+                s = executor.steps.pop()
+                executor.save()
+                print(f"Usunięto krok: {s['fn']} {s['args']} (robot się nie cofnął)")
+                pending_note += (
+                    f"[Uwaga: użytkownik usunął z programu krok {s['fn']} {s['args']}. "
+                    f"Robot fizycznie został tam, gdzie go ten krok zostawił.] "
+                )
                 continue
             if recording and text == "/show":
                 for i, s in enumerate(executor.steps, 1):
                     print(f"{i}. {s['fn']} {s['args']}")
                 continue
-            messages = agent.run_prompt(client, config, executor, messages, text)
+            prompt = pending_note + text
+            pending_note = ""
+            messages = agent.run_prompt(client, config, executor, messages, prompt)
+            if recording:
+                executor.save()
     finally:
-        if recording:
-            executor.new_group(text)
-            before_steps, before_msgs = len(executor.steps), len(messages)
-        messages = agent.run_prompt(client, config, executor, messages, text)
-        if recording and len(executor.steps) > before_steps:
-            marks.append(before_msgs)
-
+            if recording:
+                executor.save()
 
 def replay(path):
     import json
